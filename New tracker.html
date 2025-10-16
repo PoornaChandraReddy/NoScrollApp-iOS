@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoScroll App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #e0f2fe; /* Light blue background */
+        }
+        .container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .card {
+            width: 100%;
+            max-width: 500px;
+            background-color: white;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease-in-out;
+        }
+        .btn {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .btn-red {
+            background-color: #ef4444; /* Red-500 */
+            color: white;
+        }
+        .btn-red:hover {
+            background-color: #dc2626; /* Red-600 */
+            transform: translateY(-2px);
+        }
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            z-index: 1000;
+        }
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #3b82f6;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        #alert-box {
+            position: fixed;
+            top: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 0.75rem 1.5rem;
+            background-color: #34d399; /* Green-400 */
+            color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: opacity 0.3s ease-in-out;
+            z-index: 2000;
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- App Usage Page (Simulated) -->
+        <div id="app-page" class="card space-y-6">
+            <h1 class="text-3xl font-bold text-center text-gray-800">Your App</h1>
+            <p class="text-center text-gray-600">Your session is now being timed.</p>
+            <div class="text-center">
+                <p id="timer-display" class="text-2xl font-semibold text-gray-900">Time Spent: 0s</p>
+            </div>
+            <button id="end-session-btn" class="btn btn-red">End Session</button>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <p class="mt-4 text-gray-600">Processing...</p>
+    </div>
+
+    <!-- Custom Alert Box -->
+    <div id="alert-box"></div>
+
+    <script>
+        // DOM element references
+        const endSessionBtn = document.getElementById('end-session-btn');
+        const timerDisplay = document.getElementById('timer-display');
+        const loadingOverlay = document.getElementById('loading-overlay');
+        const alertBox = document.getElementById('alert-box');
+
+        // Initial state variables
+        let startTime;
+        let timerInterval;
+
+        // --- Helper Functions ---
+        function showAlert(message) {
+            alertBox.textContent = message;
+            alertBox.style.opacity = 1;
+            setTimeout(() => {
+                alertBox.style.opacity = 0;
+            }, 3000);
+        }
+
+        function updateTimer() {
+            const currentTime = Date.now();
+            const elapsedTimeInSeconds = Math.floor((currentTime - startTime) / 1000);
+            timerDisplay.textContent = `Time Spent: ${elapsedTimeInSeconds}s`;
+        }
+        
+        // --- Event Listeners ---
+        window.addEventListener('load', () => {
+            const customerId = localStorage.getItem('customerId');
+            if (!customerId) {
+                showAlert('Error: Customer ID not found. Redirecting to setup page.');
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 2000);
+            } else {
+                startTime = Date.now();
+                timerInterval = setInterval(updateTimer, 1000);
+            }
+        });
+
+        endSessionBtn.addEventListener('click', async () => {
+            const currentCustomerId = localStorage.getItem('customerId');
+            
+            if (!currentCustomerId) {
+                showAlert('Error: Customer ID not found. Please complete setup first.');
+                console.error('Customer ID is undefined or null, cannot log usage.');
+                return;
+            }
+
+            clearInterval(timerInterval);
+            loadingOverlay.style.display = 'flex';
+
+            const endTime = Date.2now();
+            const timeSpentInMinutes = Math.floor((endTime - startTime) / 60000);
+            const today = new Date().toISOString().slice(0, 10);
+            const daysOfWeek = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+            const usageDay = daysOfWeek[new Date().getDay()];
+
+            const payload = {
+                action: 'log_and_set_time', // <-- The critical field
+                userId: currentCustomerId,
+                socialMediaApp: 'Instagram',
+                timeSpentInMinutes: timeSpentInMinutes,
+                usageDate: today,
+                usageDay: usageDay
+            };
+
+            try {
+                // Now we use a single, unified endpoint
+                const endpoint = 'http://localhost:8001/api/proxy'; 
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showAlert('Session ended. Usage log saved!');
+                    timerDisplay.textContent = 'Time Spent: 0s';
+                } else {
+                    console.error('Error logging usage:', result);
+                    showAlert(`Error logging usage: ${result.message}`);
+                }
+            } catch (error) {
+                console.error('Network or API error during logging:', error);
+                showAlert('An error occurred. Please check the console.');
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

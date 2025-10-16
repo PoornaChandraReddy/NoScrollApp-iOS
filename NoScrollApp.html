@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoScroll Setup</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8">
+
+    <div class="w-full max-w-lg bg-white p-6 sm:p-8 rounded-2xl shadow-lg border border-gray-200">
+        <!-- Title and description -->
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-2">Welcome to NoScroll</h1>
+        <p class="text-center text-gray-500 mb-8">Let's get started by setting up your profile.</p>
+
+        <!-- The main form -->
+        <form id="customer-form" class="space-y-6">
+            <!-- Customer Name input -->
+            <div>
+                <label for="customerName" class="block text-sm font-medium text-gray-700 mb-1">
+                    Customer Name
+                </label>
+                <input
+                    type="text"
+                    id="customerName"
+                    name="customerName"
+                    class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    placeholder="Enter your full name"
+                    required
+                />
+            </div>
+
+            <!-- Email input -->
+            <div>
+                <label for="email" class="block text-sm font-medium text-gray-700 mb-1">
+                    Email
+                </label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    placeholder="you@example.com"
+                    required
+                />
+            </div>
+
+            <!-- Age input -->
+            <div>
+                <label for="age" class="block text-sm font-medium text-gray-700 mb-1">
+                    Age
+                </label>
+                <input
+                    type="number"
+                    id="age"
+                    name="age"
+                    class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    placeholder="e.g., 30"
+                    required
+                />
+            </div>
+
+            <!-- User Type dropdown -->
+            <div>
+                <label for="userType" class="block text-sm font-medium text-gray-700 mb-1">
+                    User Type
+                </label>
+                <select
+                    id="userType"
+                    name="userType"
+                    class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                >
+                    <option value="Individual">Individual</option>
+                    <option value="Parent">Parent</option>
+                </select>
+            </div>
+
+            <!-- Conditional fields for Parent user type -->
+            <div id="child-info-section" class="space-y-6 bg-gray-50 p-6 rounded-lg border border-gray-200 hidden">
+                <h3 class="text-xl font-semibold text-gray-700">Child Information</h3>
+                
+                <!-- Child Name input -->
+                <div>
+                    <label for="childName" class="block text-sm font-medium text-gray-700 mb-1">
+                        Child Name
+                    </label>
+                    <input
+                        type="text"
+                        id="childName"
+                        name="childName"
+                        class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                        placeholder="Enter child's full name"
+                    />
+                </div>
+
+                <!-- Child Email input -->
+                <div>
+                    <label for="childEmail" class="block text-sm font-medium text-gray-700 mb-1">
+                        Child Email
+                    </label>
+                    <input
+                        type="email"
+                        id="childEmail"
+                        name="childEmail"
+                        class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                        placeholder="child@example.com"
+                    />
+                </div>
+            </div>
+
+            <!-- Submit button -->
+            <div>
+                <button
+                    type="submit"
+                    class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+                >
+                    Save and Continue
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const userTypeSelect = document.getElementById('userType');
+        const childInfoSection = document.getElementById('child-info-section');
+        const customerForm = document.getElementById('customer-form');
+
+        // Function to show/hide the child info section
+        userTypeSelect.addEventListener('change', (event) => {
+            if (event.target.value === 'Parent') {
+                childInfoSection.classList.remove('hidden');
+            } else {
+                childInfoSection.classList.add('hidden');
+            }
+        });
+
+        // Function to handle form submission
+        customerForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+
+            // Get all form data
+            const formData = {
+                customerName: document.getElementById('customerName').value,
+                email: document.getElementById('email').value,
+                age: document.getElementById('age').value,
+                userType: document.getElementById('userType').value,
+            };
+
+            // If the user type is Parent, also get the child's data
+            if (formData.userType === 'Parent') {
+                formData.childName = document.getElementById('childName').value;
+                formData.childEmail = document.getElementById('childEmail').value;
+            }
+
+            // Log the data for now (will be replaced with Salesforce API call)
+            console.log('Form data submitted:', formData);
+            alert('Form data submitted successfully. Check the console for the data.');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+A. Create Social_Media_App__c Object:
+This object will store a master list of the social media applications your tool will manage.
+
+Log in to your Salesforce Developer Org.
+
+Click the Gear icon (Setup) in the top right corner.
+
+Select Setup from the dropdown menu.
+
+In the Quick Find box on the left sidebar, type Object Manager and click on Object Manager.
+
+On the Object Manager page, click the Create dropdown button (usually on the far right) and select Custom Object.
+
+Fill in the Custom Object details as follows:
+
+Label: Social Media App
+
+Plural Label: Social Media Apps
+
+Object Name: Social_Media_App (This should auto-populate, ensure it's correct.)
+
+Record Name: App Name (Data Type: Text, Length: 80)
+
+Allow Reports: Check this box.
+
+Allow Activities: Check this box.
+
+Deployed: Check this box.
+
+Add Notes & Attachments related list to default page layout: Check this box.
+
+Leave other settings as default.
+
+Click Save.
+
+Now, let's add the custom fields to your Social_Media_App__c object.
+
+You should now be on the detail page for the Social Media App object within Object Manager.
+
+Click on Fields & Relationships from the left sidebar.
+
+Click New to create each field:
+
+Field 1: Display_Name__c
+
+Data Type: Text
+
+Field Label: Display Name
+
+Length: 255
+
+Required: False (leave unchecked)
+
+Click Next.
+
+Establish Field-Level Security: Accept defaults (Visible to all profiles for now, we'll refine this later with Experience Cloud). Click Next.
+
+Add to Page Layouts: Accept defaults. Click Save & New.
+
+Field 2: App_Identifier__c (Crucial for your external app to identify the social media app)
+
+Data Type: Text
+
+Field Label: App Identifier
+
+Length: 255
+
+Unique: Check (Select Case insensitive for better flexibility).
+
+Required: True (Check this box).
+
+Click Next.
+
+Establish Field-Level Security: Accept defaults. Click Next.
+
+Add to Page Layouts: Accept defaults. Click Save & New.
+
+Field 3: Icon_URL__c (Optional, for better UI in your app)
+
+Data Type: URL
+
+Field Label: Icon URL
+
+Click Next.
+
+Establish Field-Level Security: Accept defaults. Click Next.
+
+Add to Page Layouts: Accept defaults. Click Save. (This is the last field for this object, so just Save).
+
+B. Create User_Time_Setting__c Object:
+This object will store each user's specific time limits and blocking preferences for the social media apps.
+
+From Object Manager, click Create > Custom Object.
+
+Fill in the Custom Object details:
+
+Label: User Time Setting
+
+Plural Label: User Time Settings
+
+Object Name: User_Time_Setting
+
+Record Name: Setting Number (Data Type: Auto Number)
+
+Display Format: UTS-{0000}
+
+Starting Number: 1
+
+Allow Reports: Check this box.
+
+Allow Activities: Check this box.
+
+Deployed: Check this box.
+
+Leave other settings as default.
+
+Click Save.
+
+Now, add custom fields to your User_Time_Setting__c object.
+
+You should be on the detail page for User Time Setting.
+
+Click on Fields & Relationships from the left sidebar.
+
+Click New to create each field:
+
+Field 1: User__c (Links this setting to a specific Salesforce User)
+
+Data Type: Lookup Relationship
+
+Related To: Select User from the dropdown list.
+
+Field Label: User
+
+Child Relationship Name: User_Time_Settings (This will auto-populate, accept it).
+
+Click Next through the remaining steps (Field-Level Security, Add to Page Layouts). Click Save & New.
+
+Field 2: Social_Media_App__c (Links this setting to a specific social media app)
+
+Data Type: Lookup Relationship
+
+Related To: Select Social Media App from the dropdown list.
+
+Field Label: Social Media App
+
+Child Relationship Name: User_Time_Settings (This will auto-populate, accept it).
+
+Click Next through the remaining steps. Click Save & New.
+
+Field 3: Time_Limit_Minutes__c
+
+Data Type: Number
+
+Field Label: Time Limit (Minutes)
+
+Length: 3 (Allows values up to 999 minutes)
+
+Decimal Places: 0
+
+Click Next through the remaining steps. Click Save & New.
+
+Field 4: Active__c (To indicate if the setting is currently active)
+
+Data Type: Checkbox
+
+Field Label: Active
+
+Default Value: Checked (Check this box).
+
+Click Next through the remaining steps. Click Save & New.
+
+Field 5: Start_Time__c (Optional: For defining a blocking period start time)
+
+Data Type: Time
+
+Field Label: Start Time
+
+Click Next through the remaining steps. Click Save & New.
+
+Field 6: End_Time__c (Optional: For defining a blocking period end time)
+
+Data Type: Time
+
+Field Label: End Time
+
+Click Next through the remaining steps. Click Save & New.
+
+Field 7: Days_of_Week__c (For which days the setting applies)
+
+Data Type: Multi-Select Picklist
+
+Field Label: Days of Week
+
+Enter values, one per line (ensure exact spelling):
+
+Monday
+Tuesday
+Wednesday
+Thursday
+Friday
+Saturday
+Sunday
+Display values alphabetically, not numerically: Leave this box unchecked.
+
+Number of visible lines: 7
+
+Click Next through the remaining steps. Click Save & New.
+
+Field 8: Setting_Type__c (To differentiate between a daily limit and a blocking period)
+
+Data Type: Picklist
+
+Field Label: Setting Type
+
+Enter values, one per line (ensure exact spelling):
+
+Daily Limit
+Block Period
+Use first value as default value: Leave this unchecked.
+
+Click Next through the remaining steps. Click Save & New.
+
+Field 9: Parent_Managed__c (Optional, for future parental control features)
+
+Data Type: Checkbox
+
+Field Label: Parent Managed
+
+Default Value: Unchecked (Leave this unchecked).
+
+Click Next through the remaining steps. Click Save. (This is the last field for this object).
+
+C. Create Usage_Log__c Object:
+This object will store the actual usage data, which your external mobile app and browser extension will send to Salesforce for reporting.
+
+From Object Manager, click Create > Custom Object.
+
+Fill in the Custom Object details:
+
+Label: Usage Log
+
+Plural Label: Usage Logs
+
+Object Name: Usage_Log
+
+Record Name: Log Number (Data Type: Auto Number)
+
+Display Format: UL-{000000}
+
+Starting Number: 1
+
+Allow Reports: Check this box.
+
+Deployed: Check this box.
+
+Leave other settings as default.
+
+Click Save.
+
+Now, add custom fields to your Usage_Log__c object.
+
+You should be on the detail page for Usage Log.
+
+Click on Fields & Relationships from the left sidebar.
+
+Click New to create each field:
+
+Field 1: User__c (Links this log to a specific Salesforce User)
+
+Data Type: Lookup Relationship
+
+Related To: Select User from the dropdown list.
+
+Field Label: User
+
+Child Relationship Name: Usage_Logs (Accept default).
+
+Click Next through the remaining steps. Click Save & New.
+
+Field 2: Social_Media_App__c (Links this log to the specific social media app used)
+
+Data Type: Lookup Relationship
+
+Related To: Select Social Media App from the dropdown list.
+
+Field Label: Social Media App
+
+Child Relationship Name: Usage_Logs (Accept default).
+
+Click Next through the remaining steps. Click Save & New.
+
+Field 3: Usage_Date__c (The date the usage occurred)
+
+Data Type: Date
+
+Field Label: Usage Date
+
+Click Next through the remaining steps. Click Save & New.
+
+Field 4: Duration_Minutes__c (How many minutes were used)
+
+Data Type: Number
+
+Field Label: Duration (Minutes)
+
+Length: 4 (Allows values up to 9999 minutes)
+
+Decimal Places: 0
+
+Click Next through the remaining steps. Click Save & New.
+
+Field 5: Log_Timestamp__c (When this log entry was recorded)
+
+Data Type: Date/Time
+
+Field Label: Log Timestamp
+
+Click Next through the remaining steps. Click Save & New.
+
+Field 6: Source_Device__c (Optional, for better insights on where usage occurs)
+
+Data Type: Picklist
+
+Field Label: Source Device
+
+Enter values, one per line (ensure exact spelling):
+
+Mobile
+Desktop
+Tablet
+Use first value as default value: Leave this unchecked.
+
+Click Next through the remaining steps. Click Save. (This is the last field for this object).
+
+
